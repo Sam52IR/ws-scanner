@@ -158,7 +158,12 @@ object ProtocolScanner {
                 s.startHandshake()
                 val keyBytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 val wsKey = Base64.encodeToString(keyBytes, Base64.NO_WRAP)
-                val req = "GET / HTTP/1.1\r\nHost: $host\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: $wsKey\r\nSec-WebSocket-Version: 13\r\n\r\n"
+                val req = "GET / HTTP/1.1\r\n" +
+                    "Host: $host\r\n" +
+                    "Upgrade: websocket\r\n" +
+                    "Connection: Upgrade\r\n" +
+                    "Sec-WebSocket-Key: $wsKey\r\n" +
+                    "Sec-WebSocket-Version: 13\r\n\r\n"
                 s.outputStream.write(req.toByteArray(Charsets.US_ASCII))
                 s.outputStream.flush()
                 val reader = BufferedReader(InputStreamReader(s.inputStream))
