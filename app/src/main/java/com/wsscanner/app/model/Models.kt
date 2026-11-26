@@ -1,10 +1,10 @@
 package com.wsscanner.app.model
 
 enum class ProtocolType(val label: String, val defaultPorts: List<Int>) {
-    STEALTH("Stealth (TLS)", listOf(443, 8443, 80, 587)),
+    STEALTH("Stealth", listOf(443, 8443, 80, 587)),
     WSTUNNEL("WStunnel", listOf(443)),
     OPENVPN_TCP("OpenVPN TCP", listOf(443, 80, 1194, 587)),
-    IKEV2("IKEv2 (UDP 500)", listOf(500))
+    IKEV2("IKEv2", listOf(500))
 }
 
 data class ServerNode(

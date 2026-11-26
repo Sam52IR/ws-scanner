@@ -158,12 +158,7 @@ object ProtocolScanner {
                 s.startHandshake()
                 val keyBytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 val wsKey = Base64.encodeToString(keyBytes, Base64.NO_WRAP)
-                val req = "GET / HTTP/1.1\r\n" +
-                    "Host: $host\r\n" +
-                    "Upgrade: websocket\r\n" +
-                    "Connection: Upgrade\r\n" +
-                    "Sec-WebSocket-Key: $wsKey\r\n" +
-                    "Sec-WebSocket-Version: 13\r\n\r\n"
+                val req = "GET / HTTP/1.1\\r\\nHost: $host\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Key: $wsKey\\r\\nSec-WebSocket-Version: 13\\r\\n\\r\\n"
                 s.outputStream.write(req.toByteArray(Charsets.US_ASCII))
                 s.outputStream.flush()
                 val reader = BufferedReader(InputStreamReader(s.inputStream))
@@ -183,31 +178,24 @@ object ProtocolScanner {
     private fun buildIkev2SaInit(): ByteArray {
         val spi = ByteArray(8).also { SecureRandom().nextBytes(it) }
         val buf = ByteBuffer.allocate(76)
-        // Header (28 bytes)
-        buf.put(spi)                  // Initiator SPI
-        buf.put(ByteArray(8))         // Responder SPI = 0
-        buf.put(33.toByte())          // Next Payload: SA (33)
-        buf.put(0x20.toByte())        // Version: IKEv2 (2.0)
-        buf.put(34.toByte())          // Exchange: IKE_SA_INIT (34)
-        buf.put(0x08.toByte())        // Flags: Initiator
-        buf.putInt(0)                 // Message ID
-        buf.putInt(76)                // Total Length
-        // SA Payload (4 + 44 = 48 bytes)
+        buf.put(spi)
+        buf.put(ByteArray(8))
+        buf.put(33.toByte())
+        buf.put(0x20.toByte())
+        buf.put(34.toByte())
+        buf.put(0x08.toByte())
+        buf.putInt(0)
+        buf.putInt(76)
         buf.put(0.toByte()); buf.put(0.toByte()); buf.putShort(48)
-        // Proposal (8 + 36 = 44 bytes)
         buf.put(0.toByte()); buf.put(0.toByte()); buf.putShort(44)
         buf.put(1.toByte()); buf.put(1.toByte()); buf.put(0.toByte()); buf.put(4.toByte())
-        // Transform 1: ENCR AES-CBC-256 (12 bytes)
         buf.put(3.toByte()); buf.put(0.toByte()); buf.putShort(12)
         buf.put(1.toByte()); buf.put(0.toByte()); buf.putShort(12)
         buf.putShort(0x800E.toShort()); buf.putShort(256)
-        // Transform 2: PRF HMAC-SHA2-256 (8 bytes)
         buf.put(3.toByte()); buf.put(0.toByte()); buf.putShort(8)
         buf.put(2.toByte()); buf.put(0.toByte()); buf.putShort(5)
-        // Transform 3: INTEG HMAC-SHA2-256-128 (8 bytes)
         buf.put(3.toByte()); buf.put(0.toByte()); buf.putShort(8)
         buf.put(3.toByte()); buf.put(0.toByte()); buf.putShort(12)
-        // Transform 4: DH Group 14 (8 bytes)
         buf.put(0.toByte()); buf.put(0.toByte()); buf.putShort(8)
         buf.put(4.toByte()); buf.put(0.toByte()); buf.putShort(14)
         return buf.array()

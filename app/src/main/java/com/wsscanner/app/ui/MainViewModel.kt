@@ -29,7 +29,7 @@ data class MainUiState(
     val isLoggedIn: Boolean = false,
     val isPremium: Boolean = false,
     val isLoading: Boolean = false,
-    val statusMessage: String = "برای شروع وارد اکانت وینداسکرایب شوید یا اسکن سریع را بزنید.",
+    val statusMessage: String = "وارد اکانت وینداسکرایب شوید یا مستقیم سرورها را تست کنید.",
     val servers: List<ServerNode> = emptyList(),
     val selectedProtocols: Set<ProtocolType> = setOf(
         ProtocolType.STEALTH,
@@ -37,6 +37,7 @@ data class MainUiState(
         ProtocolType.OPENVPN_TCP,
         ProtocolType.IKEV2
     ),
+    val searchQuery: String = "",
     val isScanning: Boolean = false,
     val completedProbes: Int = 0,
     val totalProbes: Int = 0,
@@ -53,6 +54,24 @@ class MainViewModel : ViewModel() {
     fun onPasswordChange(v: String) = _uiState.update { it.copy(password = v) }
     fun onTwoFaChange(v: String) = _uiState.update { it.copy(twoFaCode = v) }
     fun onCaptchaSliderChange(x: Float) = _uiState.update { it.copy(captchaSliderX = x) }
+    fun onSearchQueryChange(q: String) = _uiState.update { it.copy(searchQuery = q) }
+
+    fun resetToLogin() {
+        scanJob?.cancel()
+        _uiState.update {
+            it.copy(
+                servers = emptyList(),
+                workingResults = emptyList(),
+                isScanning = false,
+                completedProbes = 0,
+                totalProbes = 0,
+                captchaChallenge = null,
+                captchaBgBitmap = null,
+                captchaSliderBitmap = null,
+                statusMessage = "وارد اکانت وینداسکرایب شوید یا مستقیم سرورها را تست کنید."
+            )
+        }
+    }
 
     fun toggleProtocol(protocol: ProtocolType) {
         _uiState.update { state ->
@@ -95,7 +114,7 @@ class MainViewModel : ViewModel() {
                             captchaBgBitmap = decodeBitmap(challenge.backgroundBase64),
                             captchaSliderBitmap = decodeBitmap(challenge.sliderBase64),
                             captchaSliderX = 0f,
-                            statusMessage = "پازل کپچا را با اسلایدر تراز کنید و دکمه تایید ورود را بزنید."
+                            statusMessage = "قطعه پازل را با اسلایدر از چپ به راست روی جای خالی بگذارید."
                         )
                     }
                 } else {
@@ -108,7 +127,9 @@ class MainViewModel : ViewModel() {
     fun submitCaptchaAndLogin() {
         val challenge = _uiState.value.captchaChallenge ?: return
         val bgWidth = _uiState.value.captchaBgBitmap?.width ?: 300
-        val solutionPx = (_uiState.value.captchaSliderX * bgWidth).toInt()
+        val sliderWidth = _uiState.value.captchaSliderBitmap?.width ?: 60
+        val usableWidth = (bgWidth - sliderWidth).coerceAtLeast(1)
+        val solutionPx = (_uiState.value.captchaSliderX * usableWidth).toInt()
         viewModelScope.launch {
             completeLogin(challenge, captchaSolution = solutionPx)
         }
@@ -173,7 +194,7 @@ class MainViewModel : ViewModel() {
                     isLoading = false,
                     isLoggedIn = true,
                     servers = list,
-                    statusMessage = "${list.size} سرور دریافت شد. آماده شروع اسکن!"
+                    statusMessage = "${list.size} سرور آماده است. پروتکل‌ها را انتخاب کنید و اسکن را بزنید."
                 )
             }
         }
@@ -216,7 +237,7 @@ class MainViewModel : ViewModel() {
             _uiState.update {
                 it.copy(
                     isScanning = false,
-                    statusMessage = "اسکن تمام شد: $okCount ترکیب سالم از ${all.size} تست پیدا شد."
+                    statusMessage = "اسکن کامل شد: $okCount سرور سالم از ${all.size} تست پیدا شد."
                 )
             }
         }

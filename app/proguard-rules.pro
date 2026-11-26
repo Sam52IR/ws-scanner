@@ -1,2 +1,6 @@
-# Keep Windscribe scanner classes intact
 -keep class com.wsscanner.app.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+-dontwarn org.bouncycastle.**
